@@ -20,3 +20,23 @@ Model under test: Claude Sonnet. Cases CC-1 to H-2 in `cases.md`, two per skill.
 - After CC-2, clean-comments now says to scale the reply to the change and never leave template placeholders.
 - The PB-1 judge marked the skill arm down a little for committing the plan locally before approval. That's deliberate (the plan is the thing approved, and a local commit is reversible), so it's unchanged.
 - One Sonnet judge per skill: treat small margins as noise.
+
+## Round 2 (same day): doc-pack slimmed, clean-comments precedent rule, plan-and-build review step
+
+Same method, fresh blind shuffle. The plain answers for CC-2, PB-1 and PB-2 were reused (the plain prompt didn't change); the skill arms were re-run. CC-3 and PB-3 are new.
+
+| Case | Skill | Plain | Result |
+|---|---|---|---|
+| CC-2 clean-comments (shorter summary) | 9 | 6 | skill, clear, but the same plain answer scored 9 in round 1, so most of this swing is judge noise |
+| CC-3 clean-comments: noisy-file precedent | 8.5 | 8 | skill, small (Sonnet's plain arm didn't copy the precedent either) |
+| PB-1 plan-and-build (first try) | 6 | 7 | plain, small: the skill arm committed the plan before approval and folded review extras into scope |
+| PB-1 plan-and-build (after fix) | 8 | 5 | **skill, clear** |
+| PB-2 plan-and-build: resume with drift | 8 | 4 | **skill, large** |
+| PB-3 plan-and-build: flawed plan (first try) | 7 | 8 | plain, small: the skill arm described the review instead of returning a revised plan |
+| PB-3 plan-and-build: flawed plan (after fix) | 8 | 6 | **skill, clear** (ran the review, returned the revised index and graph, kept extras as options) |
+
+Fix between tries: the plan is committed only on approval; after review, return the revised plan, not a description of the review; review findings that add scope go to the user as options.
+
+### Takeaways
+- The review step only helps if the agent comes back with a changed plan. "I'd run a review" scored worse than a plain model just fixing the plan.
+- CC-3 didn't reproduce the precedent-copying failure on Sonnet. It's reported on stronger models at work; re-run CC-3 on Opus before claiming the rule earns its place.
