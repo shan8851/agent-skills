@@ -18,7 +18,7 @@ Model under test: Claude Sonnet. Cases CC-1 to H-2 in `cases.md`, two per skill.
 - The wins come from process guarantees a plain prompt skips: approval gates (tidy-commits, harvest), the dirty-tree stop and fork-point reset (tidy-commits), drift checks on resume (plan-and-build), and flagging rather than deleting (clean-comments). Content quality was close in most cases.
 - H-2 is partly a design choice: the user asked for the issue to be opened, and the rubric rewards drafting it first because harvest never files anything itself. Read that margin with that in mind.
 - After CC-2, clean-comments now says to scale the reply to the change and never leave template placeholders.
-- The PB-1 judge marked the skill arm down a little for committing the plan locally before approval. That's deliberate (the plan is the thing approved, and a local commit is reversible), so it's unchanged.
+- The PB-1 judge marked the skill arm down a little for committing the plan locally before approval. Left as-is in round 1; changed in round 2 (the plan is now committed on approval).
 - One Sonnet judge per skill: treat small margins as noise.
 
 ## Round 2 (same day): doc-pack slimmed, clean-comments precedent rule, plan-and-build review step
