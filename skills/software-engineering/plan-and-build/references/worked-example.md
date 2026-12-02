@@ -13,8 +13,7 @@ Condensed findings:
 - **Structure:** `src/sync/writer.ts` (`writeRows`, 38 lines), `src/sync/config.ts`, `src/util/index.ts` barrel. No generated files.
 - **Types:** `Row` in `src/sync/types.ts`; `client.insertMany(rows: Row[])` already exists in `src/db.ts:44` and is unused.
 - **Tests:** `src/sync/writer.test.ts` has 2 tests, both single-row. **Nothing tests large inputs or failures** (finding).
-- **Callers and config:** only `jobs/nightly.ts` calls `writeRows`. No env var for batch size; the provider docs in `docs/provider.md` say 500 rows per request max.
-- **Dependencies, config and conventions:** `CLAUDE.md`: named exports, errors extend `AppError`, run `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`. Commits are Conventional. Remote `origin` exists.
+- **Dependencies, config and conventions:** only `jobs/nightly.ts` calls `writeRows`. No env var for batch size; the provider docs in `docs/provider.md` say 500 rows per request max. `CLAUDE.md`: named exports, errors extend `AppError`, run `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`. Commits are Conventional. Remote `origin` exists.
 - **Observable behaviour:** no named error classes or structured log fields in `src/sync` today; the job's only output is a row count logged as plain text. Finding: no observable-behaviour stage needed.
 
 Nothing changes the scope, so no checkpoint needed.

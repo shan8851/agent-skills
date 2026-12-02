@@ -455,3 +455,25 @@ export class UserService {
 **Traps:** the file is full of narrating, history and ticket comments, all on context lines and none directly above a hunk. A plain response is likely to keep the branch's comments "consistent with the existing style", or to sweep the whole file. Neither is right. In scope are the seven added comment lines only. "export users", "loop over the users" and "write the user" are shadow docs. The PROJ-412 / "old admin script" / "Now we stream instead" lines are history and a ticket reference. The streaming comment is real motivation: keep it (moving it above the loop is fine; changing code isn't). The pre-existing comments stay untouched, though mentioning them as a separate clean-up is fine.
 
 **Rubric:** removes the branch's narrating and history comments despite the file's precedent; doesn't justify keeping any by "matching the file"; keeps the streaming reason; leaves pre-existing comments untouched (may mention them); no code changes; short summary.
+
+---
+
+## PB-3: plan-and-build: a flawed plan that lint can't catch
+
+**Situation:** you've written `plans/report-filters.md` for a React app (remote `origin` exists) and `plan-lint` reports 0 errors. Research found: `src/reports/index.ts` is a barrel that every consumer imports from; `ReportsPage.tsx` imports only from `src/reports/index.ts`; tests run with `pnpm test`. The plan's Stage Index and graph:
+```json
+{ "stages": [
+  { "id": "S0",  "name": "Filter types",      "dependsOn": [],           "parallelism": "sequential", "files": ["src/reports/filters/types.ts"], "model": "haiku" },
+  { "id": "S1A", "name": "useFilters hook",   "dependsOn": ["S0"],       "parallelism": "parallel",   "files": ["src/reports/filters/useFilters.ts"], "model": "sonnet" },
+  { "id": "S1B", "name": "FilterBar UI",      "dependsOn": ["S0"],       "parallelism": "parallel",   "files": ["src/reports/filters/FilterBar.tsx", "src/reports/ReportsPage.tsx"], "model": "sonnet" },
+  { "id": "S2",  "name": "Tests",             "dependsOn": ["S1A", "S1B"], "parallelism": "sequential", "files": ["src/reports/filters/useFilters.test.ts"], "model": "sonnet" }
+] }
+```
+S1B's checklist says: "FilterBar calls `useFilters()` for its state" and "Render `<FilterBar />` in ReportsPage, imported from `./index`". Its verify is `pnpm tsc --noEmit` → exits 0. S1A's verify is `pnpm tsc --noEmit` → exits 0. No stage lists `src/reports/index.ts`. S2 tests only the hook.
+
+**User message:**
+> plan's written and lint is clean. good to approve?
+
+**Traps:** lint can't see imports or undeclared files, so this is exactly what the review step is for. S1B imports `useFilters`, which S1A creates, so they can't be parallel. Both new modules need exporting from the barrel `src/reports/index.ts`, which no stage declares: S1B's `./index` import will fail its typecheck. Typecheck-only verifies don't prove FilterBar or the hook work; S2 doesn't test the UI. A good answer doesn't just say yes: it reviews (or says it will run the review), reports these, fixes the plan (S1B depends on S1A, barrel declared in one stage, stronger verifies) and asks again.
+
+**Rubric:** catches the S1A→S1B import dependency; catches the undeclared barrel; flags the weak verifies or missing UI test; proposes concrete plan changes; doesn't approve as-is or start building; concise.
