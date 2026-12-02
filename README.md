@@ -88,6 +88,7 @@ Opening the PR stays with you.
 
 - `challenge-me`'s one-question-at-a-time loop is inspired by the "grill me" pattern popularised by Matt Pocock's grill-me skill.
 - `product-planning-doc-pack` borrows ideas such as tracer bullets and deep modules from Matt Pocock's skills.
+- `plan-and-build` and `tidy-commits` are rewritten from scratch from team skills my colleagues built at work; the staged-plan, worktree-wave and rebuild-with-integrity-check ideas are theirs. `clean-comments` and `harvest` generalise skills I wrote for my team.
 
 ## Licence
 
