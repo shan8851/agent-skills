@@ -44,10 +44,10 @@ Parallelism decisions:
 - R2 (should-fix): S1B reads a new env var but `.env.example` isn't in its files. Accepted.
 - R3 (consider): make S1A and S1B sequential to be safe. Rejected: the files are disjoint and `BATCH_SIZE` already exists.
 
-The lead edits the plan, writes the `## Review` section, lints again (0 errors, 0 warnings) and commits `docs(plans): add batched-sync` on `feat/batched-sync`.
+The lead edits the plan, writes the `## Review` section and lints again (0 errors, 0 warnings). Nothing is committed yet.
 
 ```markdown
-**Plan:** plans/batched-sync.md (committed on feat/batched-sync, lint: 0 errors)
+**Plan:** plans/batched-sync.md (lint: 0 errors; committed on feat/batched-sync once you approve)
 **Stages:** 5 (2 parallel, 3 sequential). First wave: S0.
 **Execution:** worktree agents from origin/feat/batched-sync
 **Review:** 3 findings, 2 accepted, 1 rejected (see ## Review)
@@ -55,7 +55,7 @@ The lead edits the plan, writes the `## Review` section, lints again (0 errors, 
 Approve to start building, or tell me what to change.
 ```
 
-User: "go".
+User: "go". The lead creates `feat/batched-sync` off `main` and commits the plan as `docs(plans): add batched-sync`.
 
 ## 5. Execution
 

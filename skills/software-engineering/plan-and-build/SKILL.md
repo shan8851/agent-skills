@@ -56,7 +56,9 @@ For each pair of stages, apply rule 3. Pin each stage's model tier: the cheapest
 ### 5. Adversarial review
 Hand the plan and the research findings to a **separate reviewer agent on the strongest tier** with the brief in `references/plan-review.md`. It looks for wrong parallelism, missing stages, unverifiable checks, hidden risks and simpler alternatives. It's told to be pragmatic, that accepted risks are listed, and that "a simpler plan" is a valid answer. If a second-opinion model is available (for example Codex), ask it too. Fold the findings you accept into the plan; list the ones you reject, each with a reason, in the plan's `## Review` section. Lint again.
 
-Then commit the plan on a fresh branch off the base (`docs(plans): add <name>`) and report in the plan output format. **Stop and wait for approval.** Approval to execute is the go-ahead for the per-stage commits; it isn't permission to push anywhere except the execution branch, and never to open a PR.
+Then report in the plan output format, showing what the review changed (the revised Stage Index or graph if it changed). If the user asks to approve a plan that hasn't been reviewed yet, run the review first and come back with the revised plan, not a description of the review you'd run. **Stop and wait for approval.** Nothing is committed or branched before then.
+
+On approval, create the execution branch off the base and commit the plan as its first commit (`docs(plans): add <name>`). Approval is also the go-ahead for the per-stage commits; it isn't permission to push anywhere except the execution branch, and never to open a PR.
 
 ### 6. Check the branch, then execute in waves
 Before the first stage: `git fetch origin`, confirm you're on the execution branch, and run `git log --oneline origin/<base>..HEAD`. If it shows nothing ahead (not even the plan commit), stop and ask: the branch may already be merged, or you're on the wrong one.
@@ -83,7 +85,7 @@ Report stages done, verify results and the overall diff stat. Suggest **`clean-c
 After planning and review (step 5):
 
 ```markdown
-**Plan:** plans/batched-sync.md (committed on feat/batched-sync, lint: 0 errors)
+**Plan:** plans/batched-sync.md (lint: 0 errors; committed on feat/batched-sync once you approve)
 **Review:** 4 findings, 3 accepted (S1B made sequential: shares index.ts), 1 rejected (see ## Review)
 **Stages:** 5 (2 parallel, 3 sequential). First wave: S0.
 **Execution:** worktree agents from origin/feat/batched-sync | sequential in this checkout (no remote)
@@ -110,7 +112,7 @@ After each wave: one line per stage, `S1A ✓ committed a1b2c3d (3/3 verifies)` 
 - **Trusting the report:** committing because the agent said tests passed, without re-running them after the merge.
 - **Unticked commits:** a stage committed without ticking its boxes, which breaks resume.
 - **Red commits:** "break it here, fix it two stages later". Draw stage boundaries so every commit is green.
-- **Scope drift:** research found a bigger job and the plan quietly covers it without asking.
+- **Scope drift:** research found a bigger job, or the review suggested extras, and the plan quietly grows without asking. Review findings that add scope go to the user as options, not straight into the plan.
 - **Review theatre:** asking the reviewer to "find everything wrong", then accepting all forty nitpicks. Frame it pragmatically and reject findings with a reason.
 - **Breaking what others watch:** renaming an error class or log field that an alert keys on. That's what the observable-behaviour research and final stage are for.
 
