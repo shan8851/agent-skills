@@ -6,9 +6,9 @@ A small set of skills I actually use with coding agents and personal agents (Cla
 
 ```
 skills/
-├── personal-agents/             # Capture, recall and reflect on your notes; keep memory tidy
+├── personal-agents/             # Capture, recall and reflect on your notes; keep memory tidy; harvest sessions
 ├── thinking-and-communication/  # Understand, check, rehearse, research, write, challenge
-├── software-engineering/        # Planning, supply-chain hardening, app screenshots
+├── software-engineering/        # Plan, build, clean up and ship changes; supply chain; screenshots
 └── cli-tools/                   # Agent-friendly CLIs: UK public data, ClassCharts
 ```
 
@@ -46,6 +46,7 @@ A simple, portable "second brain" loop for any agent with access to a notes fold
 - `recall` — Answers "what did I decide about…" questions from your saved notes and memory, with the source, date, confidence and anything newer that changes it.
 - `reflect` — Looks back over your recent notes when you ask, citing them: progress, real patterns and open follow-ups, with no forced advice.
 - `memory-curation` — Keeps the agent's long-term memory small and accurate: always saves what you ask it to remember, updates rather than duplicates, refuses secrets and tells you what changed.
+- `harvest` — Before a long session ends, mines it for decisions, gotchas and corrections, checks each against what's already written and against the live code, and proposes numbered edits to memory, instructions, docs or notes. Nothing is written until you approve; issues and PRs come back as drafts for you to file.
 
 ## Thinking & Communication
 
@@ -60,9 +61,23 @@ Understand things, check you've understood them, and say them well. Useful to an
 
 ## Software Engineering
 
+- `plan-and-build` — Plans a multi-file change from read-only research (a committed plan with a PR-ready motivation, a stage graph, a lintable stage index and verifiable checklists), then builds it in waves of isolated agents with one green commit per stage. Resumable from the plan's checkboxes.
+- `clean-comments` — Before a PR, trims the comments this branch added or changed: history narrative, comments that restate the code, stale ticket references and verbose rationale. Diff-scoped, comment-only edits, then a summary.
+- `tidy-commits` — Rebuilds a messy branch into a few atomic commits grouped by meaning, with your approval of the grouping, a backup branch and an empty-diff integrity check. Handles changesets. Never force-pushes.
 - `product-planning-doc-pack` — Turns a fuzzy product or feature idea into a lean planning pack: PRD, architecture, surface spec, data sources, a plan built from thin end-to-end slices, and risks.
 - `javascript-supply-chain-hardening` — Locks down npm, pnpm, yarn or bun installs with release-age delays, install-script allowlists, frozen installs in CI and Docker, SHA-pinned actions and trusted publishing.
 - `local-app-screenshots-and-gif` — Captures same-sized screenshots of a local web app, checks them for private data, and builds a small looping tour GIF for the README.
+
+### Engineering flow
+
+The skills are separate on purpose; each one suggests the next.
+
+1. **Plan the product** (optional): `product-planning-doc-pack` when the idea itself is still fuzzy. One milestone from its plan can be the input to the next step.
+2. **Build:** `plan-and-build` researches, writes and lints a plan, then executes it stage by stage.
+3. **Clean comments:** `clean-comments` trims what the build added.
+4. **Tidy commits:** `tidy-commits` turns stage checkpoints into review-ready commits, and asks whether to keep the plan file.
+
+Opening the PR stays with you.
 
 ## CLI Tools
 
