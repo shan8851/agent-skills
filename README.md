@@ -64,7 +64,7 @@ Understand things, check you've understood them, and say them well. Useful to an
 - `plan-and-build` — Plans a multi-file change from read-only research (a committed plan with a PR-ready motivation, a stage graph, a lintable stage index and verifiable checklists), then builds it in waves of isolated agents with one green commit per stage. Resumable from the plan's checkboxes.
 - `clean-comments` — Before a PR, trims the comments this branch added or changed: history narrative, comments that restate the code, stale ticket references and verbose rationale. Diff-scoped, comment-only edits, then a summary.
 - `tidy-commits` — Rebuilds a messy branch into a few atomic commits grouped by meaning, with your approval of the grouping, a backup branch and an empty-diff integrity check. Handles changesets. Never force-pushes.
-- `product-planning-doc-pack` — Turns a fuzzy product or feature idea into a lean planning pack: PRD, architecture, surface spec, data sources, a plan built from thin end-to-end slices, and risks.
+- `product-planning-doc-pack` — Turns a fuzzy product or feature idea into two short docs: a PRD (problem, users, scope, surface, risks and thin end-to-end milestones) and an architecture doc (shape, data sources, key decisions). Each milestone is sized for one `plan-and-build` run.
 - `javascript-supply-chain-hardening` — Locks down npm, pnpm, yarn or bun installs with release-age delays, install-script allowlists, frozen installs in CI and Docker, SHA-pinned actions and trusted publishing.
 - `local-app-screenshots-and-gif` — Captures same-sized screenshots of a local web app, checks them for private data, and builds a small looping tour GIF for the README.
 
@@ -72,7 +72,7 @@ Understand things, check you've understood them, and say them well. Useful to an
 
 The skills are separate on purpose; each one suggests the next.
 
-1. **Plan the product** (optional): `product-planning-doc-pack` when the idea itself is still fuzzy. One milestone from its plan can be the input to the next step.
+1. **Plan the product** (optional): `product-planning-doc-pack` when the idea itself is still fuzzy. Each milestone in its PRD is one run of the next step.
 2. **Build:** `plan-and-build` researches, writes and lints a plan, then executes it stage by stage.
 3. **Clean comments:** `clean-comments` trims what the build added.
 4. **Tidy commits:** `tidy-commits` turns stage checkpoints into review-ready commits, and asks whether to keep the plan file.

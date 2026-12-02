@@ -1,193 +1,66 @@
 # Planning pack: file requirements
 
-What each file in `planning-docs/` should contain. Load this while writing the pack. Drop any section that would not change what gets built.
+What each of the two files should contain. Drop any section that wouldn't change what gets built.
 
-## `planning-docs/prd.md`
+## `planning-docs/PRD.md`
 
-Audience: product and engineering alignment.
+Audience: anyone deciding what to build, and whoever builds it.
 
-Include:
-- product thesis: "This is X for Y who need Z";
-- problem statement from the user's perspective;
-- target users / actors;
-- goals and success criteria;
-- v1 scope;
-- explicit non-goals;
-- user journeys or workflows;
-- user stories where useful;
-- functional requirements;
-- non-functional requirements: privacy, performance, reliability, accessibility, cost, platform constraints;
-- terminology/glossary if new terms appear;
-- assumptions and open questions.
+```markdown
+# <Product name>
 
-Keep implementation details out unless they are product-shaping decisions.
+**Thesis:** This is X for Y who need Z.
 
-## `planning-docs/architecture.md`
+## Problem
+What the user is trying to do, what goes wrong today, and how we'll know it's fixed (success criteria).
+
+## Users
+Specific actors and the job each is doing. No "everyone".
+
+## Scope
+- **v1:** the capabilities in, as user-visible outcomes.
+- **Non-goals:** what's explicitly out, and why.
+- **Assumptions and open questions:** each with who decides or how to check.
+
+## Surface
+Only the sections that apply:
+- **UI:** screens or pages, primary flows, states (empty, loading, error, offline, permission-denied), accessibility, design direction and anti-patterns.
+- **CLI:** commands, flags, input/output formats, JSON mode, exit codes, example invocations, error messages.
+- **API / library:** public interface, example calls, errors and edge cases, compatibility promises.
+
+## Risks
+| Risk | Type (product / technical / security-privacy / delivery) | Mitigation |
+Plus at least one **kill or pivot condition**: what we'd learn that means stop or change direction.
+
+## Milestones
+Status: <Not started | In progress | Blocked | Complete> · Last updated: YYYY-MM-DD · Next action: <one step>
+
+- [ ] **M1 — Tracer slice:** <thinnest end-to-end path through the real surface>. Verify: <command or acceptance signal>.
+- [ ] **M2 — <capability>:** <outcome>. Verify: <…>.
+- **Parked:** <deferred extras>.
+```
+
+Milestone rules:
+- Vertical, in value order. The first proves the architecture and the core value.
+- Each works end to end and carries its own setup, tests and docs. No "setup", "backend", "tests" or "docs" milestones.
+- Each is small enough to be one `plan-and-build` run. If it isn't, split it.
+- Tick a milestone and update the status line when it ships; add a one-line note if an assumption changed.
+
+## `planning-docs/ARCHITECTURE.md`
 
 Audience: implementers and reviewers.
 
-Include:
-- system overview;
-- runtime model: local, hosted, hybrid, CLI-driven, API-driven, offline-first, etc.;
-- major modules and responsibilities;
-- data flow, preferably with Mermaid or a compact text diagram;
-- persistence model;
-- integration boundaries and external dependencies;
-- security and privacy assumptions;
-- failure modes and recovery behaviour;
-- testing strategy at a high level.
-
-Call out deep module opportunities where complexity should hide behind a simple public interface: parsers, normalisers, policy engines, state machines, adapters, API clients.
-
-## `planning-docs/surface-spec.md`
-
-Audience: whoever implements the user-facing or developer-facing surface.
-
-Infer which sections apply.
-
-### UX section
-
-Use for apps, dashboards, mobile products, websites, and visual tools.
-
-Include:
-- global shell/navigation;
-- page-by-page or screen-by-screen structure;
-- primary user flows;
-- interaction states;
-- empty, loading, error, offline, and permission-denied states;
-- suggested component names;
-- shared data contracts per page;
-- copy/content requirements;
-- accessibility notes;
-- design direction and anti-patterns.
-
-### CLI section
-
-Use for terminal-first tools.
-
-Include:
-- commands and subcommands;
-- flags/options;
-- input/output formats;
-- JSON/machine-readable mode if relevant;
-- exit codes;
-- examples;
-- failure messages.
-
-### API/library section
-
-Use for APIs, SDKs, packages, and backend/library-first products.
-
-Include:
-- public interface shape;
-- core concepts and terminology;
-- example calls;
-- errors and edge cases;
-- versioning/backwards compatibility;
-- behaviour-focused test examples.
-
-## `planning-docs/source-map.md`
-
-Audience: data-layer implementer.
-
-Include:
-- expected data sources: local files, APIs, CLIs, databases, RPCs, logs, user input, config, browser state, etc.;
-- source-of-truth rules;
-- environment variable overrides;
-- read/write boundaries;
-- normalised output contracts;
-- scope model: global, per-user, per-workspace, per-project, per-team, per-entity, etc.;
-- refresh/caching expectations;
-- privacy/sensitive-data handling;
-- assumptions needing confirmation.
-
-If a path/API is unknown, write the assumption and how to verify it. Do not leave "TODO: find data" as the whole plan.
-
-## `planning-docs/implementation-plan.md`
-
-Audience: implementer or coding agent.
-
-This is a **working document**, not a static plan. It should be safe for agents to update as milestones complete or assumptions change.
-
-Start with:
-
 ```markdown
-# Implementation Plan
+# Architecture
 
-## Current status
+## Shape
+Runtime model (local, hosted, CLI-driven, offline-first…), major modules and what each owns, and the data flow as a small Mermaid or text diagram. Call out deep-module candidates: parsers, normalisers, adapters, API clients, state machines that should hide complexity behind a simple interface.
 
-- Overall status: Not started / In progress / Blocked / Complete
-- Last updated: YYYY-MM-DD
-- Current milestone: Milestone N — name
-- Current blocker: None / description
-- Next action: one concrete next step
+## Data sources
+| Source | What we read/write | Contract or shape | Source of truth? | Config / env vars | Notes (caching, privacy, rate limits) |
+Unknowns are written as assumptions with how to verify them, never "TODO: find data".
 
-## Change log / notes
-
-- YYYY-MM-DD — Initial plan created.
+## Key decisions
+- **<Decision>:** chose A over B because <reason>. Revisit if <condition>.
+Include persistence, integration boundaries, security and privacy assumptions, failure and recovery behaviour, and the testing approach, but only where a real choice was made.
 ```
-
-Then include milestones in dependency order. Each milestone should have:
-
-```markdown
-## Milestone N — Name
-
-Status: Not started / In progress / Blocked / Complete
-Goal: one sentence
-Notes: working notes, discoveries, changed assumptions
-Verification: command, manual check, or acceptance signal
-
-## Slices
-
-- [ ] Slice 1 — end-to-end behaviour or capability
-- [ ] Slice 2 — end-to-end behaviour or capability
-```
-
-Rules:
-- Use vertical slices, not horizontal layers.
-- First slice should prove the architecture and core value.
-- Include likely files/areas only when known.
-- Include test strategy per milestone.
-- Include verification commands where known.
-- Keep deferred work parked clearly.
-
-Default milestone shape (vertical, not by layer):
-1. Tracer slice: the thinnest end-to-end path through the real surface, including only the setup it needs. It proves the architecture and the core value.
-2. One milestone per user-visible capability, in value order. Each one works end to end and ships with its own tests and any docs it needs.
-3. Deferred extras, parked.
-
-Don't plan separate milestones for "setup", "backend", "tests" or "docs": that work goes inside the slice that needs it.
-
-## `planning-docs/risks.md`
-
-Audience: decision-maker and implementer.
-
-Include:
-- product risks;
-- technical risks;
-- UX/API/CLI risks;
-- security/privacy risks;
-- delivery risks;
-- scope creep traps;
-- mitigations;
-- kill/pivot conditions;
-- assumptions to validate first.
-
-## `planning-docs/agent-guidance.md`
-
-Audience: future AI agents and contributors.
-
-Use this instead of editing root `AGENTS.md` by default. The planning pack is usually private/working; root `AGENTS.md` should only change when the repo owner wants persistent repo-wide instructions.
-
-Include:
-- what the product is;
-- current priority;
-- non-goals;
-- planning-docs structure;
-- domain language / glossary pointer;
-- testing expectations;
-- UX/API/CLI expectations;
-- security/privacy rules;
-- local verification commands;
-- how agents should work through the plan: one milestone at a time, verifying each slice before moving on;
-- how agents should update `implementation-plan.md` status and notes.

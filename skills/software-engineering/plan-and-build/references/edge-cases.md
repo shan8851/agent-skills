@@ -40,7 +40,7 @@
 - Stop after step 4. The plan stands alone; another session (or person) can execute it later.
 
 ## Input from a product-planning-doc-pack
-- Take one milestone from `implementation-plan.md` as the scope. Its slice and verification steps seed the stages; research still happens, because the doc pack was written before the code existed.
+- Take one milestone from `planning-docs/PRD.md` as the scope, with `ARCHITECTURE.md` as context. Its outcome and verification seed the stages; research still happens, because the doc pack was written before the code existed.
 
 ## Scope turns out much bigger
 - Stop after research. Present the new picture and suggest splitting into several plans, each shippable alone.

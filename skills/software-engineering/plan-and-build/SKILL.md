@@ -13,7 +13,7 @@ The plan file is the contract. It's what the user approves, what each agent is b
 
 - A feature, refactor or migration that touches several files across several concerns (types, logic, persistence, tests).
 - "Plan and build this", "plan this refactor", "break this into stages", "make an implementation plan", "execute / resume plans/<name>.md".
-- A milestone from a `product-planning-doc-pack` implementation plan that's ready to build (use it as the input; this skill doesn't need it).
+- A milestone from a `product-planning-doc-pack` PRD that's ready to build (use it as the input; this skill doesn't need it).
 
 Do not use when:
 - it's a one-file change, a rename or a small fix. Just do it;
