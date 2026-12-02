@@ -60,7 +60,7 @@ Do not use when:
 **Left alone (worth a look):** [only if relevant: out-of-scope comments that looked wrong, commented-out code, a comment that needs a code change to fix]
 ```
 
-If nothing needed changing, say so in one line.
+Scale the reply to the change: two or three comments get two or three lines, not the full template. Never leave a placeholder like "[linter result]" in the reply; say what actually ran. If nothing needed changing, say so in one line.
 
 ## Adapting to your setup
 
