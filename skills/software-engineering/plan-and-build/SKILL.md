@@ -1,6 +1,6 @@
 ---
 name: plan-and-build
-description: Plan a multi-file change to an existing codebase, then build it in stages with parallel agents. Researches the code with read-only explore agents, writes a committed plan (plans/<name>.md) with a PR-ready motivation, a stage graph diagram, a machine-checkable stage index and checklists where every item says how it's verified, then executes the stages in waves of isolated agents with one green commit per stage and the plan's checkboxes as resume state. Use when the user says "plan and build this", "plan this refactor", "break this into stages", "make an implementation plan and do it", "resume the plan", or describes a feature, refactor or migration that spans several files and concerns. Not for one-file fixes.
+description: Plan a multi-file change to an existing codebase, then build it in stages with parallel agents. Researches the code with read-only explore agents, writes a committed plan (plans/<name>.md) with a PR-ready motivation and benefits, a stage graph diagram, a machine-checkable stage index and checklists where every item says how it's verified, has a separate strongest-tier agent review the plan adversarially, then executes the stages in waves of isolated agents with one green commit per stage and the plan's checkboxes as resume state. Use when the user says "plan and build this", "plan this refactor", "break this into stages", "make an implementation plan and do it", "resume the plan", or describes a feature, refactor or migration that spans several files and concerns. Not for one-file fixes.
 ---
 
 # Plan and build
@@ -22,7 +22,7 @@ Do not use when:
 
 ## Rules that matter most
 
-1. **Research before planning, plan before code.** No implementation until the user approves the plan.
+1. **Research, plan, review, then code.** No implementation until the plan has been reviewed and the user approves it.
 2. **Every checklist item is verifiable.** Each has Action, Files and Verify. Verify is either `` `command` → expected result `` or explicitly `Verify (manual): …`. "Cannot verify" stops the stage; it never becomes a note.
 3. **Parallel only when provably safe.** Two stages may run in parallel only if their file sets are disjoint **and** neither imports anything the other creates. When unsure, sequential.
 4. **The stage graph is mandatory.** Mermaid `flowchart TD` by default; an ASCII diagram where Mermaid won't render. It must show the same edges as the Stage Index.
@@ -37,50 +37,54 @@ Do not use when:
 "Planning <goal> in <repo/package> → `plans/<kebab-name>.md`; proceeding." If the request is ambiguous or could mean two jobs, ask one question first. If `plans/<name>.md` already exists, read it and ask: execute it, update it, or replace it?
 
 ### 2. Research (fan out)
-Launch 4–5 **read-only** explore agents in parallel, each with one brief and asked for paths and line numbers, not prose:
+Launch 5 **read-only** explore agents in parallel, each with one brief and asked for paths and line numbers, not prose:
 
 1. **Structure:** affected directories, entry points, exports, generated files.
-2. **Types and contracts:** types, interfaces, schemas, API shapes the change touches; type escape hatches (`any`, casts).
+2. **Types and contracts:** types, interfaces, schemas the change touches; type escape hatches (`any`, casts).
 3. **Tests:** what covers the affected code, helpers and fixtures, how tests are run, and the gaps.
-4. **Dependencies and config:** who imports the affected modules and what they import; env vars, config values, external services, magic numbers.
-5. **Conventions:** the repo's `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING`, lint and format rules, commit style, and the install, build and test commands.
+4. **Dependencies, config and conventions:** who imports the affected modules and what they import; env vars, config values, external services, magic numbers; the repo's `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING`, lint rules, commit style, and the install, build and test commands.
+5. **Observable behaviour:** anything outside the code depends on: error class names, log fields and messages, metrics and analytics events, public API and response shapes, CLI output. Who depends on each (dashboards, alerts, clients) if the repo says.
 
-**An empty category is a finding** ("no tests cover the writer"), not a reason to pad the plan. If research shows the job is materially bigger, smaller or different from what was confirmed, check back with the user before writing the plan.
+**An empty category is a finding** ("no tests cover the writer", "no signals found"), not a reason to pad the plan. If research shows the job is materially bigger, smaller or different from what was confirmed, check back with the user before writing the plan.
 
 ### 3. Write the plan
-Write `plans/<kebab-name>.md` following `references/plan-format.md`: Motivation (written to paste into the PR), Stage graph, Stage Index, Stage definitions, then Execution notes. Name real files and types from the research, never "the relevant types". Put tests in their own stage after implementation unless a stage needs its tests to be green.
+Write `plans/<kebab-name>.md` following `references/plan-format.md`: Motivation (written to paste into the PR), Benefits, Stage graph, Stage Index, Stage definitions, Execution notes. Name real files and types from the research, never "the relevant types". Put tests in their own stage after implementation unless a stage needs its tests to be green. If research found observable signals, end with a stage that verifies each one still holds.
 
 ### 4. Assign parallelism and models, then lint
-For each pair of stages, apply rule 3. Pin each stage's model tier: the cheapest you're confident will get it right; raise it for subtle cross-cutting work and say why in the stage. Then run:
+For each pair of stages, apply rule 3. Pin each stage's model tier: the cheapest you're confident will get it right; raise it for subtle cross-cutting work and say why in the stage. Then run `node <skill-dir>/scripts/plan-lint.mjs plans/<name>.md` and fix every error.
 
-```bash
-node <skill-dir>/scripts/plan-lint.mjs plans/<name>.md
-```
+### 5. Adversarial review
+Hand the plan and the research findings to a **separate reviewer agent on the strongest tier** with the brief in `references/plan-review.md`. It looks for wrong parallelism, missing stages, unverifiable checks, hidden risks and simpler alternatives. It's told to be pragmatic, that accepted risks are listed, and that "a simpler plan" is a valid answer. If a second-opinion model is available (for example Codex), ask it too. Fold the findings you accept into the plan; list the ones you reject, each with a reason, in the plan's `## Review` section. Lint again.
 
-Fix every error. Then commit the plan on a fresh branch off the base (`docs(plans): add <name>`) and report in the plan output format. **Stop and wait for approval.** Approval to execute is the go-ahead for the per-stage commits; it isn't permission to push anywhere except the execution branch, and never to open a PR.
+Then commit the plan on a fresh branch off the base (`docs(plans): add <name>`) and report in the plan output format. **Stop and wait for approval.** Approval to execute is the go-ahead for the per-stage commits; it isn't permission to push anywhere except the execution branch, and never to open a PR.
 
-### 5. Execute in waves
+### 6. Check the branch, then execute in waves
+Before the first stage: `git fetch origin`, confirm you're on the execution branch, and run `git log --oneline origin/<base>..HEAD`. If it shows nothing ahead (not even the plan commit), stop and ask: the branch may already be merged, or you're on the wrong one.
+
+Before the first wave with two or more parallel agents, **probe once**: dispatch one tiny agent with only the setup step from `references/agent-brief.md` and ask it to report `pwd` and `git log --oneline -1`. If the tip is wrong, fix that before spending a wave.
+
 A wave is every stage whose dependencies are committed. For each wave:
 
 1. **Push the execution branch** (if using worktrees) so `origin/<branch>` has the latest stage commits. Note the expected tip commit.
-2. **Dispatch** one implementation agent per stage, all in one message so they run in parallel, each with worktree isolation and its pinned model. A one-stage wave is a single agent, or just do it yourself. Brief each agent with `references/agent-brief.md`: the setup step, the stage's checklist and file set, the install and verify commands, and the report shape. Agents may only edit their declared files.
+2. **Dispatch** one implementation agent per stage, all in one message so they run in parallel, each with worktree isolation and its pinned model. A one-stage wave is a single agent, or just do it yourself. Brief each agent with `references/agent-brief.md`. Agents may only edit their declared files.
 3. **Check each report** (`completed`, `filesChanged`, `verifyResults`, `deviations`, `blocked`). Compare `filesChanged` to the declared files; anything outside the set is rejected or explicitly accepted with a note. Read the diff. An agent's "verified" is not proof.
 4. **Merge** each worktree's changes into the execution branch (in the main session, never delegated), resolve conflicts, then **re-run every verify command yourself**.
 5. **Commit each stage** once its verifies pass: code plus the plan with that stage's boxes ticked (`- [x]`) and any deviations written in. Conventional message, e.g. `feat(sync): S1B batch inserts`.
 6. **Blocked or failed stage:** don't commit or tick it. Re-brief, pull the smallest piece of a later stage forward, or amend the plan and tell the user.
 
-### 6. Resume
+### 7. Resume
 To resume, read the plan: ticked stages are done. Spot-check that their files exist and that `git log` has their commits (`plan-lint.mjs --check-resume .` helps), report any drift, then continue from the first unticked wave.
 
-### 7. Finish
-Report stages done, verify results and the overall diff stat. Suggest **`clean-comments`** next (agents over-comment), then **`tidy-commits`** to turn the stage commits into release-shaped ones (it'll offer to keep or drop the plan file). Opening a PR is the user's call; the plan's Motivation section is ready to paste.
+### 8. Finish
+Report stages done, verify results and the overall diff stat. Suggest **`clean-comments`** next (agents over-comment), then **`tidy-commits`** to turn the stage commits into release-shaped ones (it'll offer to keep or drop the plan file). Then offer a draft PR description built from Motivation and Benefits. Open a draft PR only if the user says yes; never on your own.
 
 ## Output format
 
-After planning (step 4):
+After planning and review (step 5):
 
 ```markdown
 **Plan:** plans/batched-sync.md (committed on feat/batched-sync, lint: 0 errors)
+**Review:** 4 findings, 3 accepted (S1B made sequential: shares index.ts), 1 rejected (see ## Review)
 **Stages:** 5 (2 parallel, 3 sequential). First wave: S0.
 **Execution:** worktree agents from origin/feat/batched-sync | sequential in this checkout (no remote)
 **Biggest risk:** [one line, from research]
@@ -91,8 +95,8 @@ After each wave: one line per stage, `S1A ✓ committed a1b2c3d (3/3 verifies)` 
 
 ## Adapting to your setup
 
-- **Claude Code:** explore agents are the `Explore` subagent; implementation agents are general-purpose `Agent` calls with `isolation: "worktree"` and a `model` per stage, all sent in one message for a parallel wave. Worktrees branch from the default branch, hence rule 6. Long runs: plan on the strongest model, execute in a fresh session from the committed plan.
-- **Codex:** use its subagents or parallel tasks if available; otherwise run stages sequentially in one checkout. The plan format and lint don't change.
+- **Claude Code:** explore agents are the `Explore` subagent; implementation agents are general-purpose `Agent` calls with `isolation: "worktree"` and a `model` per stage, all sent in one message for a parallel wave. Worktrees branch from the default branch, hence rule 6. Long runs: plan on the strongest model, execute in a fresh session from the committed plan. For a second opinion in review, `codex exec` (if installed) can read the plan file read-only.
+- **Codex:** use its subagents or parallel tasks if available; otherwise run stages sequentially in one checkout. The plan format and lint don't change. A Claude model makes a good second-opinion reviewer here, and the other way round.
 - **OpenClaw and similar:** if there are no subagents, do the research yourself in the same categories and execute stages sequentially. The value is still the plan, the verify gates and the per-stage commits.
 - **No remote / local-only repo:** sequential execution in one checkout, same gates and commits. Don't create a remote just for this.
 - **Mermaid doesn't render** (some terminals, plain-text viewers): use the ASCII graph form in `references/plan-format.md`.
@@ -107,10 +111,13 @@ After each wave: one line per stage, `S1A ✓ committed a1b2c3d (3/3 verifies)` 
 - **Unticked commits:** a stage committed without ticking its boxes, which breaks resume.
 - **Red commits:** "break it here, fix it two stages later". Draw stage boundaries so every commit is green.
 - **Scope drift:** research found a bigger job and the plan quietly covers it without asking.
+- **Review theatre:** asking the reviewer to "find everything wrong", then accepting all forty nitpicks. Frame it pragmatically and reject findings with a reason.
+- **Breaking what others watch:** renaming an error class or log field that an alert keys on. That's what the observable-behaviour research and final stage are for.
 
 ## References
 
 - `references/plan-format.md`: the plan structure, Stage Index schema, checklist and verify forms, ASCII fallback.
+- `references/plan-review.md`: the reviewer brief, what it checks, and how to record accepted and rejected findings.
 - `references/agent-brief.md`: the implementation-agent brief template and report shape.
 - `references/worked-example.md`: a complete small plan, and how its first two waves ran.
 - `references/edge-cases.md`: no remote, no tests, monorepos, lockfile changes, blocked agents, plan/diff drift.

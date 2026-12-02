@@ -5,13 +5,39 @@ The plan lives at `plans/<kebab-name>.md` in the target repo and is committed. `
 ## Sections, in order
 
 1. `# <Title>`
-2. `## Motivation` **(lint)**: 2–4 short paragraphs written to paste straight into the PR description. What's wrong now (concrete failure modes, not "cleaner code"), why it matters, what the change achieves. Optionally a short **Benefits** list with numbers where research found them.
-3. `## Stage graph` **(lint)**: a fenced diagram. Mermaid `flowchart TD` by default; a `text` block (ASCII) where Mermaid won't render. For Mermaid, the edges must match the Stage Index `dependsOn` exactly **(lint)**.
-4. `## Stage Index` **(lint)**: the machine-readable block below.
-5. One `## Stage <id>: <name>` per stage **(lint: 1:1 with the index)**, each with a one-line goal and its checklist.
-6. `## Execution notes`: base branch, execution branch, isolation mode (worktrees or sequential), install command, the repo's full check command (lint, typecheck, test, build), anything research found that every agent needs to know.
+2. `## Motivation` **(lint)**: 2–4 short paragraphs written to paste straight into the PR description. What's wrong now (concrete failure modes, not "cleaner code"), why it matters, what the change achieves.
+3. `## Benefits` **(lint)**: a short list of concrete improvements, quantified where research allows ("removes 3 `as` casts", "one request per 250 rows instead of per row", "error now names the failing batch"). No "improves maintainability".
+4. `## Stage graph` **(lint)**: a fenced diagram. Mermaid `flowchart TD` by default; a `text` block (ASCII) where Mermaid won't render. For Mermaid, the edges must match the Stage Index `dependsOn` exactly **(lint)**.
+5. `## Stage Index` **(lint)**: the machine-readable block below.
+6. One `## Stage <id>: <name>` per stage **(lint: 1:1 with the index)**, each with a one-line goal and its checklist. If research found observable signals, the last stage verifies them (see below).
+7. `## Execution notes` **(lint)**: everything a later session needs so it doesn't work it out again:
+   - **Prerequisites:** base branch, execution branch, remote or not, isolation mode (worktrees or sequential).
+   - **Commands:** install, and the repo's full check (lint, typecheck, test, build).
+   - **Commit policy:** one green commit per stage with its boxes ticked; Conventional Commit format; no `--no-verify`; changesets or other release files ride with the stage that needs them.
+   - **Accepted risks:** known risks the plan deliberately doesn't address, one line each with why. The reviewer won't re-raise these.
+   - Anything else every agent must know (conventions from research).
+8. `## Review` (lint warns if missing): what the adversarial review found, what was accepted and what was rejected with reasons. See `plan-review.md`.
 
-Keep it as short as the change allows. A five-stage plan is usually 80–150 lines.
+Keep it as short as the change allows. A five-stage plan is usually 100–180 lines.
+
+## Observable-behaviour stage
+
+Include only when research found signals something outside the code depends on: error class names, log fields or messages, metrics or analytics events, public API or response shapes, CLI output. One checklist item per signal, each saying what depends on it and how it's checked:
+
+```markdown
+## Stage S4: Observable behaviour
+
+Confirm nothing that dashboards, alerts or clients rely on changed by accident.
+
+- [ ] **Action**: Confirm `SyncBatchError` is still the class name thrown on exhausted retries (the on-call alert matches on it).
+  - **Files**: src/sync/writer.ts
+  - **Verify**: `grep -n "class SyncBatchError" src/sync/writer.ts` → one match
+- [ ] **Action**: Confirm the `sync.batch.written` log line still carries `batchIndex` and `rows`.
+  - **Files**: src/sync/writer.test.ts
+  - **Verify**: `pnpm vitest run src/sync/writer.test.ts -t "log fields"` → passes
+```
+
+If a signal changes on purpose, the item says so and names who needs telling. With no signals, omit the stage and note "no observable signals found" once in Execution notes.
 
 ## Stage graph
 

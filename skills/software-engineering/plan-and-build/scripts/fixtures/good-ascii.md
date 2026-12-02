@@ -6,6 +6,12 @@ The nightly sync inserts one row per database call. Imports over about 2,000 row
 
 This change batches inserts, makes the batch size configurable, and retries a failed batch before giving up, so a large import either completes or fails cleanly with a clear error.
 
+## Benefits
+
+- Imports of any size complete: one request per 250 rows instead of one per row (a 2,000-row import goes from 2,000 calls to 8).
+- A failed batch is retried up to 5 times instead of failing the whole run.
+- When it does fail, `SyncBatchError` names the batch and row range, so a rerun can be targeted.
+
 ## Stage graph
 
 ```text
@@ -74,6 +80,17 @@ Add a small pure helper that splits an array into fixed-size chunks.
 
 ## Execution notes
 
-- Base: `main`. Execution branch: `feat/batched-sync`. Isolation: worktrees (remote available).
-- Install: `pnpm install --frozen-lockfile`. Full check: `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`.
-- Errors extend `AppError` (src/errors.ts). Named exports only.
+- **Prerequisites:** base `main`; execution branch `feat/batched-sync`; remote `origin`, so worktree agents detach onto `origin/feat/batched-sync`.
+- **Commands:** install `pnpm install --frozen-lockfile`; full check `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`.
+- **Commit policy:** one green commit per stage with its boxes ticked, Conventional Commits, never `--no-verify`.
+- **Accepted risks:** a run that dies mid-import still leaves earlier batches written; making the import transactional is out of scope.
+- **Conventions:** errors extend `AppError` (src/errors.ts); named exports only.
+- No observable signals found beyond `SyncBatchError`, which this change introduces.
+
+## Review
+
+Reviewed by a strongest-tier agent. 3 findings: 2 accepted, 1 rejected.
+
+- **Accepted R1:** S2's writer test originally only checked the call count → now also asserts every row is written once.
+- **Accepted R2:** `.env.example` was missing from S1B's files → added.
+- **Rejected R3:** "make S1A and S1B sequential to be safe" → files are disjoint and `BATCH_SIZE` already exists, so neither creates what the other imports.

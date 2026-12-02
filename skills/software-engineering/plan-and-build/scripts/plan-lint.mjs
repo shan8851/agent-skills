@@ -19,6 +19,9 @@ export function lintPlan(text, { resumeLog = null } = {}) {
   const warn = (code, msg) => findings.push({ level: 'warning', code, msg })
 
   if (!/^##\s+Motivation\b/m.test(text)) error('missing-motivation', 'no "## Motivation" section')
+  if (!/^##\s+Benefits\b/m.test(text)) error('missing-benefits', 'no "## Benefits" section')
+  if (!/^##\s+Execution notes\b/m.test(text)) error('missing-execution-notes', 'no "## Execution notes" section (prerequisites, commands, commit policy)')
+  if (!/^##\s+Review\b/m.test(text)) warn('not-reviewed', 'no "## Review" section yet: run the adversarial review before asking for approval')
 
   // Stage graph: a heading followed by a fenced block.
   const graphSection = text.match(/^##\s+Stage graph\s*\n+```(\w*)[^\n]*\n([\s\S]*?)\n```/m)

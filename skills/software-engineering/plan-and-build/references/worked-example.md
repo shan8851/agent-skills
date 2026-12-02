@@ -13,8 +13,9 @@ Condensed findings:
 - **Structure:** `src/sync/writer.ts` (`writeRows`, 38 lines), `src/sync/config.ts`, `src/util/index.ts` barrel. No generated files.
 - **Types:** `Row` in `src/sync/types.ts`; `client.insertMany(rows: Row[])` already exists in `src/db.ts:44` and is unused.
 - **Tests:** `src/sync/writer.test.ts` has 2 tests, both single-row. **Nothing tests large inputs or failures** (finding).
-- **Dependencies and config:** only `jobs/nightly.ts` calls `writeRows`. No env var for batch size; the provider docs in `docs/provider.md` say 500 rows per request max.
-- **Conventions:** `CLAUDE.md`: named exports, errors extend `AppError`, run `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`. Commits are Conventional. Remote `origin` exists.
+- **Callers and config:** only `jobs/nightly.ts` calls `writeRows`. No env var for batch size; the provider docs in `docs/provider.md` say 500 rows per request max.
+- **Dependencies, config and conventions:** `CLAUDE.md`: named exports, errors extend `AppError`, run `pnpm lint && pnpm tsc --noEmit && pnpm vitest run && pnpm build`. Commits are Conventional. Remote `origin` exists.
+- **Observable behaviour:** no named error classes or structured log fields in `src/sync` today; the job's only output is a row count logged as plain text. Finding: no observable-behaviour stage needed.
 
 Nothing changes the scope, so no checkpoint needed.
 
@@ -36,12 +37,21 @@ Parallelism decisions:
 - S3 also edits `writer.ts` but depends on S1A, so it can't run at the same time.
 - Models: S0 and S1B are mechanical (`haiku`); S1A, S2, S3 need judgement about the client API and test design (`sonnet`).
 
-`plan-lint.mjs plans/batched-sync.md` → 0 errors. Plan committed as `docs(plans): add batched-sync` on `feat/batched-sync`.
+`plan-lint.mjs plans/batched-sync.md` → 0 errors, 1 warning (not reviewed yet).
+
+**Review.** A separate agent on the strongest tier gets the plan, the research findings and the reviewer brief. It returns three findings:
+
+- R1 (should-fix): S2's writer test only counts `insertMany` calls; a bug that drops the last partial batch would still pass. Accepted: the test now also asserts every row is written once.
+- R2 (should-fix): S1B reads a new env var but `.env.example` isn't in its files. Accepted.
+- R3 (consider): make S1A and S1B sequential to be safe. Rejected: the files are disjoint and `BATCH_SIZE` already exists.
+
+The lead edits the plan, writes the `## Review` section, lints again (0 errors, 0 warnings) and commits `docs(plans): add batched-sync` on `feat/batched-sync`.
 
 ```markdown
 **Plan:** plans/batched-sync.md (committed on feat/batched-sync, lint: 0 errors)
 **Stages:** 5 (2 parallel, 3 sequential). First wave: S0.
 **Execution:** worktree agents from origin/feat/batched-sync
+**Review:** 3 findings, 2 accepted, 1 rejected (see ## Review)
 **Biggest risk:** no existing test covers multi-row writes, so S1A's verify only proves nothing broke; S2 is where batching is actually proven.
 Approve to start building, or tell me what to change.
 ```
@@ -50,7 +60,11 @@ User: "go".
 
 ## 5. Execution
 
+**Branch check.** `git fetch origin && git log --oneline origin/main..HEAD` shows the plan commit, so the branch is live and ahead.
+
 **Wave 1 (S0).** One stage, mechanical: the lead does it directly, runs `pnpm tsc --noEmit`, ticks S0's two boxes, commits `refactor(util): S0 chunk helper`, pushes.
+
+**Probe.** Before the first parallel wave, one tiny agent runs only the setup step and reports `pwd` and `git log --oneline -1`. It shows `4d5e6f7 refactor(util): S0 chunk helper`, so worktrees will see S0.
 
 **Wave 2 (S1A ∥ S1B).** Two agents in one message, worktree isolation, models from the index. Each brief starts:
 
@@ -85,5 +99,5 @@ chore(sync): S1B configurable batch size
 ```markdown
 **Built:** 5/5 stages, 6 commits (plan + 5 stages). Full check passes: lint, typecheck, 11 tests, build.
 **Diff:** 6 files, +184 −21.
-**Next:** run `clean-comments` (S1A and S3 added several "now batches…" comments), then `tidy-commits` to fold the stage commits into release-shaped ones. The plan's Motivation section is ready for the PR description when you open it.
+**Next:** run `clean-comments` (S1A and S3 added several "now batches…" comments), then `tidy-commits` to fold the stage commits into release-shaped ones. Want a draft PR description from the plan's Motivation and Benefits? I'll only open the PR if you say so.
 ```
