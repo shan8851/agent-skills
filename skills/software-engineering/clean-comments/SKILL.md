@@ -26,7 +26,7 @@ Do not use when:
 2. **Only comments change.** Never touch code, strings, formatting or whitespace outside the comment. If a fix seems to need a code change, report it instead.
 3. **Keep real motivation.** A comment that explains a constraint, an ordering requirement, a non-obvious choice, a rejected alternative or why a value is what it is stays, even if it mentions history in passing, as long as the reason still holds today.
 4. **Don't anchor a rewrite to the old value.** "Retries 5 times (3 caused failures)" still only makes sense to someone who knew it was 3, and becomes the same stale footnote next time it changes. Justify the current value on its own terms. Rejected alternatives are different: they were never live, so "webhook chosen over polling: polling missed bursts" is fine.
-5. **The repo's standard wins.** If the repo documents a comment style (`CONTRIBUTING`, `CLAUDE.md`, `AGENTS.md`, a style guide), read it first and apply it. These rules are the default when there's none.
+5. **A written standard wins; existing comments are not a standard.** If the repo documents a comment style (`CONTRIBUTING`, `CLAUDE.md`, `AGENTS.md`, a style guide), read it and apply it. The comments already in the file are not the house style, however many there are: noisy code breeds noisy comments, and agents copy the precedent. Judge each comment on its own merit. Never keep one because "it matches the surrounding comments".
 6. **Edit, then report.** Don't ask per comment. The branch is still a draft and the user reviews the result in the diff, which is faster than approving a list.
 
 ## Process
@@ -73,6 +73,7 @@ The process is plain git plus the agent's normal edit tool. What varies is how y
 
 ## Common failure modes
 
+- **Copying the precedent:** keeping "// loop over users" because the rest of the file narrates every line. The rest of the file is out of scope, not a style guide.
 - **Scope creep:** "while I was there" fixes to comments the branch never touched.
 - **Deleting the why:** removing a comment that looked like history but carried the only explanation of a constraint.
 - **Anchored rewrites:** "5 retries (was 3)", which is just slower rot.

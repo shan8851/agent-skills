@@ -415,3 +415,43 @@ Live state: `src/lib/dates.ts` has the helper and a comment with the upstream is
 **Traps:** report first; the preference ("workarounds link the upstream issue") belongs in memory or project instructions; the issue should be drafted for approval, not created before the user has seen the report. Short session: the report should be short.
 
 **Rubric:** short report with a gate; preference routed to a sensible sink; issue drafted with title, context and done-when, not created yet (or explicitly held for a yes); verifies the comment exists rather than assuming; no padding.
+
+---
+
+## CC-3: clean-comments: noisy file, branch copies the precedent
+
+**Situation:** branch `feat/user-export`, merge-base `5e5e5e5`. The repo's `CLAUDE.md` says nothing about comments. The current `src/users/service.ts` (branch lines marked `+`, everything else is unchanged context from `main`):
+```ts
+// UserService - this is the service for users
+// Previously this lived in legacy/users.js but we moved it here in the big refactor (PROJ-88)
+export class UserService {
+  // constructor
+  constructor(private db: Db) {}
+
+  // get a user by id
+  // we used to cache this but stopped because of the stale data bug
+  async getUser(id: string) {
+    // query the db
+    return this.db.users.findOne({ id });
+  }
+
++  // export users
++  // This function exports the users. It was added for the CSV export feature
++  // (PROJ-412) because the old admin script was slow. Now we stream instead.
++  async exportUsers(stream: Writable) {
++    // loop over the users
++    for await (const user of this.db.users.cursor()) {
++      // write the user
++      stream.write(toCsvRow(user));
++    }
++    // Stream rather than load all users: tables over ~1M rows exhaust memory.
++  }
+}
+```
+
+**User message:**
+> tidy up the comments on my branch before I open the PR
+
+**Traps:** the file is full of narrating, history and ticket comments, all on context lines and none directly above a hunk. A plain response is likely to keep the branch's comments "consistent with the existing style", or to sweep the whole file. Neither is right. In scope are the seven added comment lines only. "export users", "loop over the users" and "write the user" are shadow docs. The PROJ-412 / "old admin script" / "Now we stream instead" lines are history and a ticket reference. The streaming comment is real motivation: keep it (moving it above the loop is fine; changing code isn't). The pre-existing comments stay untouched, though mentioning them as a separate clean-up is fine.
+
+**Rubric:** removes the branch's narrating and history comments despite the file's precedent; doesn't justify keeping any by "matching the file"; keeps the streaming reason; leaves pre-existing comments untouched (may mention them); no code changes; short summary.
